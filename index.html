@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>PMA per Agenzia</title>
+
+<style>
+:root{
+--bg-azzurro:#8fbfe0;
+--card-bg:#f2f8fd;
+--agency-bg:#fff;
+--blue-dark:#0a3550;
+--blue-soft:#1f6fb2;
+--danger:#c0392b;
+--magenta:#d600d6;
+--border-soft:#d6e4ef;
+}
+
+body{
+margin:0;
+padding:36px;
+font-family:"Segoe UI",Arial,sans-serif;
+background:var(--bg-azzurro);
+}
+
+/* LOGIN */
+#login{
+position:fixed;
+inset:0;
+background:var(--bg-azzurro);
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+}
+.login-box{
+background:var(--card-bg);
+padding:26px;
+border-radius:18px;
+width:280px;
+text-align:center;
+box-shadow:0 12px 28px rgba(0,0,0,.25);
+}
+.login-box h2{
+margin-bottom:14px;
+color:var(--blue-dark);
+font-family:"Times New Roman",serif;
+}
+.login-box input{
+width:100%;
+font-size:20px;
+text-align:center;
+padding:8px;
+border-radius:10px;
+border:1px solid var(--border-soft);
+}
+.login-box button{
+width:100%;
+margin-top:14px;
+padding:10px;
+border-radius:10px;
+border:none;
+background:linear-gradient(135deg,#1f6fb2,#3a8fd8);
+color:#fff;
+cursor:pointer;
+}
+#error{margin-top:8px;font-size:12px;color:var(--danger);}
+
+#app-wrapper{display:none}
+
+/* APP */
+h1{
+text-align:center;
+font-family:"Times New Roman",serif;
+font-size:38px;
+font-weight:bold;
+color:var(--blue-dark);
+margin-bottom:6px;
+}
+
+.data-box{text-align:center;margin-bottom:22px;font-size:12px;}
+.data-box input{width:80px;text-align:center;}
+
+.app{
+max-width:520px;
+margin:auto;
+background:var(--card-bg);
+padding:20px;
+border-radius:18px;
+box-shadow:0 12px 28px rgba(0,0,0,.16);
+}
+
+input,textarea{
+padding:6px 8px;
+margin-top:5px;
+border-radius:8px;
+border:1px solid var(--border-soft);
+font-size:14px;
+box-sizing:border-box;
+}
+
+textarea{width:100%;resize:vertical;}
+
+.btn-add{
+width:100%;
+margin-top:8px;
+padding:8px;
+border-radius:10px;
+border:none;
+background:linear-gradient(135deg,#1f6fb2,#3a8fd8);
+color:#fff;
+cursor:pointer;
+}
+
+/* AGENZIA */
+.agenzia{
+background:var(--agency-bg);
+border-radius:12px;
+padding:9px;
+margin-top:10px;
+box-shadow:0 3px 8px rgba(0,0,0,.1);
+}
+
+.agenzia-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.nome-agenzia{
+font-size:20px;
+font-weight:700;
+color:var(--blue-dark);
+}
+
+.btn-remove{
+background:none;
+border:none;
+font-size:18px;
+color:var(--danger);
+cursor:pointer;
+}
+
+.riga-input{
+display:flex;
+gap:8px;
+margin-top:6px;
+}
+
+.blocco-input{
+flex:1;
+text-align:center;
+}
+
+.blocco-input input{
+width:100%;
+font-size:18px;
+font-weight:600;
+text-align:center;
+color:var(--blue-dark);
+}
+
+.blocco-input small{font-size:10px;}
+
+.pma{
+margin:8px 0;
+padding:9px;
+border-radius:10px;
+background:rgba(214,0,214,.12);
+color:var(--magenta);
+font-size:21px;
+font-weight:800;
+text-align:center;
+}
+
+/* ALLEGATI */
+.preview-img{
+max-width:100%;
+margin-top:6px;
+border-radius:8px;
+}
+
+.pdf-link{
+display:inline-block;
+margin-top:6px;
+color:var(--blue-soft);
+font-weight:600;
+}
+
+.btn-remove-file{
+background:none;
+border:none;
+font-size:12px;
+color:var(--danger);
+cursor:pointer;
+margin-top:4px;
+}
+
+/* FOOTER */
+.powered{
+margin-top:16px;
+text-align:center;
+font-size:11px;
+color:var(--blue-dark);
+opacity:.6;
+font-style:italic;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+<div class="login-box">
+<h2>Accesso</h2>
+<input type="password" id="codice" placeholder="Codice">
+<button onclick="verifica()">Entra</button>
+<div id="error"></div>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app-wrapper">
+
+<h1>PMA per Agenzia</h1>
+
+<div class="data-box">
+dati al:
+<input type="text" id="dataRif" placeholder="MM/AAAA"
+oninput="formattaData(this); salvaStato();">
+</div>
+
+<div class="app">
+<div id="listaAgenzie"></div>
+
+<input type="text" id="nomeAgenzia" placeholder="Nome agenzia">
+<button class="btn-add" onclick="aggiungiAgenzia()">Aggiungi agenzia</button>
+
+<div class="powered">powered by Gianni Avellino</div>
+</div>
+
+</div>
+
+<script>
+const CODICE_ACCESSO="0008";
+const MOLTIPLICATORE=75;
+
+/* LOGIN */
+function verifica(){
+if(codice.value===CODICE_ACCESSO){
+login.style.display="none";
+document.getElementById("app-wrapper").style.display="block";
+}else{
+error.textContent="Codice errato";
+}
+}
+
+/* UTIL */
+function parseNumero(v){return parseFloat(v.replace(",","."));}
+function formatEuro(v){return isNaN(v)?"—":v.toLocaleString("it-IT",{style:"currency",currency:"EUR"});}
+
+/* DATA */
+function formattaData(i){
+let v=i.value.replace(/\D/g,"");
+if(v.length>6)v=v.slice(0,6);
+i.value=v.length>=3?v.slice(0,2)+"/"+v.slice(2):v;
+}
+
+/* AGENZIE */
+function aggiungiAgenzia(d=null){
+const nome=d?d.nome:nomeAgenzia.value.trim();
+if(!nome)return;
+const id=d?d.id:Date.now();
+nomeAgenzia.value="";
+const div=document.createElement("div");
+div.className="agenzia";
+div.dataset.id=id;
+
+div.innerHTML=`
+<div class="agenzia-header">
+<div class="nome-agenzia">${nome}</div>
+<button class="btn-remove" onclick="rimuoviAgenzia(this)">×</button>
+</div>
+
+<div class="riga-input">
+<div class="blocco-input">
+<input value="${d?.freq||""}" oninput="aggiornaPMA(this); salvaStato();">
+<small>Frequenza</small>
+</div>
+<div class="blocco-input">
+<input value="${d?.spRca||""}" oninput="salvaStato();">
+<small>SP RCA %</small>
+</div>
+<div class="blocco-input">
+<input value="${d?.spTot||""}" oninput="salvaStato();">
+<small>SP TOT %</small>
+</div>
+</div>
+
+<div class="pma">PMA: —</div>
+
+<textarea oninput="salvaStato();" placeholder="Note / Interventi">${d?.note||""}</textarea>
+
+<input type="file" accept="image/*,.pdf" onchange="allegaFile(this)">
+<div class="allegato"></div>
+`;
+
+listaAgenzie.appendChild(div);
+aggiornaPMA(div.querySelector("input"));
+salvaStato();
+}
+
+function aggiornaPMA(input){
+const pma=input.closest(".agenzia").querySelector(".pma");
+pma.textContent="PMA: "+formatEuro(parseNumero(input.value)*MOLTIPLICATORE);
+}
+
+function rimuoviAgenzia(btn){
+btn.closest(".agenzia").remove();
+salvaStato();
+}
+
+/* ALLEGATI */
+function allegaFile(input){
+const box=input.nextElementSibling;
+box.innerHTML="";
+const f=input.files[0];
+if(!f)return;
+const url=URL.createObjectURL(f);
+box.innerHTML=f.type.startsWith("image")
+?`<img src="${url}" class="preview-img"><br>
+<button class="btn-remove-file" onclick="rimuoviAllegato(this)">Rimuovi allegato</button>`
+:`<a href="${url}" target="_blank" class="pdf-link">📄 Apri PDF</a><br>
+<button class="btn-remove-file" onclick="rimuoviAllegato(this)">Rimuovi allegato</button>`;
+}
+
+function rimuoviAllegato(btn){
+const box=btn.parentElement;
+box.innerHTML="";
+box.previousElementSibling.value="";
+}
+
+/* AUTOSAVE */
+function salvaStato(){
+const stato={
+data:dataRif.value,
+agenzie:[...document.querySelectorAll(".agenzia")].map(a=>({
+id:a.dataset.id,
+nome:a.querySelector(".nome-agenzia").textContent,
+freq:a.querySelectorAll("input")[0].value,
+spRca:a.querySelectorAll("input")[1].value,
+spTot:a.querySelectorAll("input")[2].value,
+note:a.querySelector("textarea").value
+}))
+};
+localStorage.setItem("pma",JSON.stringify(stato));
+}
+
+function caricaStato(){
+const raw=localStorage.getItem("pma");
+if(!raw)return;
+const s=JSON.parse(raw);
+dataRif.value=s.data||"";
+s.agenzie.forEach(a=>aggiungiAgenzia(a));
+}
+
+window.onload=caricaStato;
+</script>
+
+</body>
+</html>
